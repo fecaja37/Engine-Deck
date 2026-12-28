@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101510">
+<title>ENGINE DECK</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101510;color:#e5eee5;font-family:Arial,sans-serif;padding:22px}
+header{border-bottom:1px solid #35513b;padding:15px 0;margin-bottom:22px}
+h1{color:#a5ff75;font-size:29px;letter-spacing:2px;margin:0}
+small{color:#829482;letter-spacing:2px}
+.status{color:#a5ff75;font-size:12px;margin-top:12px}
+.search,input,select{width:100%;padding:15px;background:#1c261e;border:1px solid #38513b;border-radius:9px;color:white;font-size:15px;margin:7px 0}
+h2{font-size:17px;color:#a5ff75;margin-top:25px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:#1c261e;border:1px solid #304b35;border-radius:12px;padding:19px 12px;min-height:90px;color:#e5eee5;text-align:left;font-size:14px;font-weight:bold}
+.tile span{display:block;font-size:24px;margin-bottom:10px}
+button{cursor:pointer}
+.action{background:#a5ff75;color:#102010;border:0;border-radius:9px;padding:15px;font-weight:bold;width:100%;margin-top:10px}
+.panel{background:#1c261e;border:1px solid #304b35;border-radius:12px;padding:15px;margin-top:15px}
+.motor{border-bottom:1px solid #354638;padding:12px 0}
+.muted{color:#94a394;font-size:13px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>ENGINE DECK</h1>
+<small>ENGINEERING DATABASE SYSTEM</small>
+<div class="status">● SISTEMA LOCAL | V1.0</div>
+</header>
+
+<input id="search" class="search" placeholder="⌕ Pesquisar motores..." oninput="render()">
+
+<h2>PAINEL DE CONTROLE</h2>
+<div class="grid">
+<button class="tile" onclick="show('motors')"><span>⚙</span>MOTORES</button>
+<button class="tile" onclick="show('torque')"><span>🔧</span>TORQUES</button>
+<button class="tile" onclick="show('clearance')"><span>📏</span>FOLGAS</button>
+<button class="tile" onclick="show('timing')"><span>⏱</span>SINCRONISMO</button>
+<button class="tile" onclick="show('manuals')"><span>📁</span>MANUAIS PDF</button>
+<button class="tile" onclick="show('work')"><span>📋</span>REGISTRO DE SERVIÇO</button>
+</div>
+
+<section id="motors" class="panel hidden">
+<h2>BANCO DE MOTORES</h2>
+<input id="brand" placeholder="Fabricante (ex.: Mercedes-Benz)">
+<input id="model" placeholder="Modelo (ex.: OM352)">
+<input id="application" placeholder="Aplicação">
+<input id="fuel" placeholder="Combustível">
+<button class="action" onclick="addMotor()">+ CADASTRAR MOTOR</button>
+<div id="motorList"></div>
+</section>
+
+<section id="torque" class="panel hidden"><h2>TORQUES</h2><p class="muted">Em desenvolvimento. As especificações serão cadastradas com fonte e página do manual.</p></section>
+<section id="clearance" class="panel hidden"><h2>FOLGAS</h2><p class="muted">Em desenvolvimento.</p></section>
+<section id="timing" class="panel hidden"><h2>SINCRONISMO</h2><p class="muted">Em desenvolvimento.</p></section>
+<section id="manuals" class="panel hidden"><h2>MANUAIS PDF</h2><p class="muted">Em desenvolvimento.</p></section>
+<section id="work" class="panel hidden"><h2>REGISTRO DE SERVIÇO</h2><p class="muted">Em desenvolvimento.</p></section>
+
+<script>
+let motors=JSON.parse(localStorage.getItem('engineDeckMotors')||'[]');
+function save(){localStorage.setItem('engineDeckMotors',JSON.stringify(motors));render()}
+function show(id){document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');if(id==='motors')render()}
+function addMotor(){
+let brand=document.getElementById('brand').value.trim();
+let model=document.getElementById('model').value.trim();
+if(!brand||!model){alert('Informe fabricante e modelo.');return}
+motors.push({brand,model,application:document.getElementById('application').value.trim(),fuel:document.getElementById('fuel').value.trim()});
+['brand','model','application','fuel'].forEach(id=>document.getElementById(id).value='');
+save();
+}
+function render(){
+let q=(document.getElementById('search').value||'').toLowerCase();
+let list=document.getElementById('motorList');
+if(!list)return;
+list.innerHTML='';
+motors.filter(m=>(m.brand+' '+m.model+' '+m.application).toLowerCase().includes(q)).forEach((m,i)=>{
+let div=document.createElement('div');div.className='motor';
+let title=document.createElement('strong');title.textContent=m.brand+' — '+m.model;
+let details=document.createElement('p');details.className='muted';details.textContent=[m.application,m.fuel].filter(Boolean).join(' | ');
+let del=document.createElement('button');del.textContent='Excluir';del.className='action';del.onclick=()=>{if(confirm('Excluir este motor?')){motors.splice(i,1);save()}};
+div.append(title,details,del);list.appendChild(div);
+});
+if(!list.children.length)list.textContent='Nenhum motor cadastrado.';
+}
+</script>
+</body>
+</html>
